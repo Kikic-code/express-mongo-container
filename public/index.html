@@ -10,23 +10,70 @@
     <h1>Hi student, Welcome to XYZ University!</h1>
     <p>You can sign up to the platform to access all important notes & lectures.</p>
 
-    <form action="/addUser" method="POST" target="_blank" id="signupForm">
-        <div class="field">
-            <label for="email">Email: </label>
-            <input type="text" placeholder="jane@email.com" name="email">
+    <div class="forms-container">
+        <div class="form-card">
+            <h2>Sign Up</h2>
+            <form action="/addUser" method="POST" id="signupForm">
+                <div class="field">
+                    <label for="signup-email">Email: </label>
+                    <input type="text" id="signup-email" name="email" autocomplete="email" placeholder="jane@email.com">
+                </div>
+                <div class="field">
+                    <label for="signup-username">Username: </label>
+                    <input type="text" id="signup-username" name="username" autocomplete="username" placeholder="Jane Doe">
+                </div>
+                <div class="field">
+                    <label for="signup-password">Password: </label>
+                    <input type="password" id="signup-password" name="password" autocomplete="new-password" placeholder="password">
+                </div>
+                <button class="formBtn" type="submit">Create Account</button>
+            </form>
         </div>
-        <div class="field">    
-        <label for="username">Username: </label>
-            <input type="text" placeholder="Jane Doe" name="username">
-        </div>
-        <div class="field">
-            <label for="password">Password: </label>
-            <input type="password" placeholder="password" name="password">
-        </div>
-        
-        <button id="formBtn">Create Account</button>
-        
-    </form>
-</body>
 
+        <div class="form-card">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="field">
+                    <label for="login-email">Email: </label>
+                    <input type="text" id="login-email" name="email" autocomplete="email" placeholder="jane@email.com">
+                </div>
+                <div class="field">
+                    <label for="login-password">Password: </label>
+                    <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="password">
+                </div>
+                <button class="formBtn" type="submit">Login</button>
+            </form>
+            <p id="loginResult"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                email: form.email.value,
+                password: form.password.value,
+            };
+            try {
+                const res = await fetch("/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data),
+                });
+                const result = await res.json();
+                const el = document.getElementById("loginResult");
+                if (res.ok) {
+                    el.style.color = "green";
+                    el.textContent = "Login successful! Token: " + result.token.substring(0, 20) + "...";
+                } else {
+                    el.style.color = "red";
+                    el.textContent = result.error;
+                }
+            } catch (err) {
+                document.getElementById("loginResult").textContent = "Error connecting to server";
+            }
+        });
+    </script>
+</body>
 </html>
